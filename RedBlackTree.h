@@ -24,6 +24,8 @@ public:
 
     RedBlackTree();
     RedBlackTree(int value);
+    // Build a separate tree with the same values, colors, and shape.
+    RedBlackTree(const RedBlackTree& other);
     int GetMin() const;
     int GetMax() const;
 
@@ -50,6 +52,8 @@ private:
     void FixInsert(RBTNode* node);
     void LeftRotate(RBTNode* node);
     void RightRotate(RBTNode* node);
+    // Recursively copy a subtree and connect its new parent pointers.
+    RBTNode* CopyTree(const RBTNode* node, RBTNode* parent);
 
     string ToInfixString(RBTNode* node) const;
     string ToPrefixString(RBTNode* node) const;

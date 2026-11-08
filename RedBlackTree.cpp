@@ -1,3 +1,5 @@
+// Assistance: ChatGPT assisted with implementation examples, explanations of 
+// insertion balancing and rotations, deep copying, and test design.
 #include "RedBlackTree.h"
 #include <stdexcept>
 
@@ -39,10 +41,14 @@ bool RedBlackTree::Contains(int value) const {
 }
 
 int RedBlackTree::GetMin() const {
-    // Assumes the tree is not empty.
+    // An empty tree has no minimum. Throw instead of following nullptr.
+    if (root == nullptr) {
+        throw std::invalid_argument("Cannot get minimum of an empty tree");
+    }
+
     RBTNode* current = root;
 
-    // The smallest value is at the far left.
+    // Every left step leads to a smaller value.
     while (current->left != nullptr) {
         current = current->left;
     }
@@ -51,10 +57,14 @@ int RedBlackTree::GetMin() const {
 }
 
 int RedBlackTree::GetMax() const {
-    // Assumes the tree is not empty.
+    // An empty tree has no maximum.
+    if (root == nullptr) {
+        throw std::invalid_argument("Cannot get maximum of an empty tree");
+    }
+
     RBTNode* current = root;
 
-    // The largest value is at the far right.
+    // Every right step leads to a larger value.
     while (current->right != nullptr) {
         current = current->right;
     }
@@ -303,4 +313,32 @@ string RedBlackTree::ToPostfixString(RBTNode* node) const {
     }
 
     return result;
+}
+
+RedBlackTree::RedBlackTree(const RedBlackTree& other) {
+    // The copied root has no parent.
+    root = CopyTree(other.root, nullptr);
+    numItems = other.numItems;
+}
+
+RBTNode* RedBlackTree::CopyTree(const RBTNode* node, RBTNode* parent) {
+    // An empty subtree stays empty in the copy.
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    // Allocate a new node so the two trees do not share memory.
+    RBTNode* copy = new RBTNode;
+    copy->data = node->data;
+    copy->color = node->color;
+    copy->parent = parent;
+    copy->left = nullptr;
+    copy->right = nullptr;
+
+    // Copy both subtrees. Their parent is this new node,
+    // not a node from the original tree.
+    copy->left = CopyTree(node->left, copy);
+    copy->right = CopyTree(node->right, copy);
+
+    return copy;
 }
