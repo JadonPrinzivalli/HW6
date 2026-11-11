@@ -342,3 +342,39 @@ RBTNode* RedBlackTree::CopyTree(const RBTNode* node, RBTNode* parent) {
 
     return copy;
 }
+
+RedBlackTree::~RedBlackTree() {
+    DeleteTree(root);
+    root = nullptr;
+    numItems = 0;
+}
+
+void RedBlackTree::DeleteTree(RBTNode* node) {
+    if (node == nullptr) {
+        return;
+    }
+
+    DeleteTree(node->left);
+    DeleteTree(node->right);
+
+    delete node;
+}
+
+void RedBlackTree::Remove(int data) {
+    RBTNode* current = root;
+
+    while (current != nullptr && current->data != data) {
+        if (data < current->data) {
+            current = current->left;
+        } else {
+            current = current->right;
+        }
+    }
+
+    if (current == nullptr) {
+        return;
+    }
+
+    // TODO:
+    // Remove the node and fix any red-black tree violations.
+}

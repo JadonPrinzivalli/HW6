@@ -32,6 +32,8 @@ public:
     void Insert(int value);
     unsigned long long int Size() const;
     bool Contains(int value) const;
+    void Remove(int data);
+    ~RedBlackTree();
 
     string ToInfixString() const {
         return ToInfixString(root);
@@ -52,6 +54,7 @@ private:
     void FixInsert(RBTNode* node);
     void LeftRotate(RBTNode* node);
     void RightRotate(RBTNode* node);
+    void DeleteTree(RBTNode* node);
     // Recursively copy a subtree and connect its new parent pointers.
     RBTNode* CopyTree(const RBTNode* node, RBTNode* parent);
 
