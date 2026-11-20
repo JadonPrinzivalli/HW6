@@ -57,6 +57,7 @@ private:
     void DeleteTree(RBTNode* node);
     // Recursively copy a subtree and connect its new parent pointers.
     RBTNode* CopyTree(const RBTNode* node, RBTNode* parent);
+    RBTNode* FindMinimumNode(RBTNode* node) const;
 
     string ToInfixString(RBTNode* node) const;
     string ToPrefixString(RBTNode* node) const;

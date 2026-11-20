@@ -453,6 +453,21 @@ void TestConstructorWithValue() {
     cout << "PASSED!" << endl;
 }
 
+void TestRemoveRedLeaf() {
+    RedBlackTree tree1;
+
+    tree1.Insert(40);
+    tree1.Insert(52);
+
+    tree1.Remove(52);
+
+    assert(tree1.Contains(52) == false);
+    assert(tree1.Contains(40) == true);
+    assert(tree1.Size() == 1);
+
+    cout << "Remove red leaf PASSED!" << endl;
+}
+
 int main() {
     // Calling each function ensures every test actually runs.
     TestSimpleConstructor();
@@ -474,6 +489,8 @@ int main() {
     TestEmptyMinimumMaximum();
     TestDuplicateInsertion();
     TestLargeTrees();
+
+    TestRemoveRedLeaf();
 
     cout << "ALL TESTS PASSED!" << endl;
     return 0;

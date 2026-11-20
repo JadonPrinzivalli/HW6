@@ -321,6 +321,18 @@ RedBlackTree::RedBlackTree(const RedBlackTree& other) {
     numItems = other.numItems;
 }
 
+RBTNode* RedBlackTree::FindMinimumNode(RBTNode* node) const {
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    while (node->left != nullptr) {
+        node = node->left;
+    }
+
+    return node;
+}
+
 RBTNode* RedBlackTree::CopyTree(const RBTNode* node, RBTNode* parent) {
     // An empty subtree stays empty in the copy.
     if (node == nullptr) {
@@ -361,9 +373,12 @@ void RedBlackTree::DeleteTree(RBTNode* node) {
 }
 
 void RedBlackTree::Remove(int data) {
+
     RBTNode* current = root;
 
+    // First find the node we want to remove.
     while (current != nullptr && current->data != data) {
+
         if (data < current->data) {
             current = current->left;
         } else {
@@ -371,10 +386,76 @@ void RedBlackTree::Remove(int data) {
         }
     }
 
+    // The value was not found.
     if (current == nullptr) {
         return;
     }
 
-    // TODO:
-    // Remove the node and fix any red-black tree violations.
+    RBTNode* nodeToDelete = current;
+
+    // If the node has two children, use the in-order successor.
+    if (current->left != nullptr && current->right != nullptr) {
+
+        RBTNode* successor = FindMinimumNode(current->right);
+
+        current->data = successor->data;
+
+        nodeToDelete = successor;
+    }
+
+    // At this point nodeToDelete has at most one child.
+    RBTNode* child = nullptr;
+
+    if (nodeToDelete->left != nullptr) {
+        child = nodeToDelete->left;
+    } else {
+        child = nodeToDelete->right;
+    }
+
+    RBTNode* parent = nodeToDelete->parent;
+    int removedColor = nodeToDelete->color;
+
+    // Connect the child to the deleted node's parent.
+    if (child != nullptr) {
+        child->parent = parent;
+    }
+
+    // Removing the root.
+    if (parent == nullptr) {
+        root = child;
+    }
+
+    // nodeToDelete was a left child.
+    else if (nodeToDelete == parent->left) {
+        parent->left = child;
+    }
+
+    // nodeToDelete was a right child.
+    else {
+        parent->right = child;
+    }
+
+    delete nodeToDelete;
+    numItems--;
+
+    // Easy red-black case:
+    // a red child replacing a black node becomes black.
+    if (removedColor == COLOR_BLACK &&
+        child != nullptr &&
+        child->color == COLOR_RED) {
+
+        child->color = COLOR_BLACK;
+    }
+
+    // The difficult black-leaf cases are still unfinished.
+    else if (removedColor == COLOR_BLACK) {
+
+        // TODO:
+        // Implement FixDoubleBlack here.
+    }
+
+    // The root of a red-black tree must always be black.
+    if (root != nullptr) {
+        root->color = COLOR_BLACK;
+    }
 }
