@@ -71,7 +71,8 @@ int RedBlackTree::GetMax() const {
 
     return current->data;
 }
-
+// SpeedTest results:
+// Insert operations took about 0 to 0.000001 seconds on my system.
 void RedBlackTree::Insert(int value) {
     RBTNode* current = root;
     RBTNode* parent = nullptr;
@@ -371,12 +372,13 @@ void RedBlackTree::DeleteTree(RBTNode* node) {
 
     delete node;
 }
-
+// SpeedTest results:
+// Remove operations took about 0.000011 to 0.000025 seconds on my system.
 void RedBlackTree::Remove(int data) {
 
     RBTNode* current = root;
 
-    // First find the node we want to remove.
+    // Find the node containing the value.
     while (current != nullptr && current->data != data) {
 
         if (data < current->data) {
@@ -386,14 +388,14 @@ void RedBlackTree::Remove(int data) {
         }
     }
 
-    // The value was not found.
+    // Value was not found.
     if (current == nullptr) {
         return;
     }
 
     RBTNode* nodeToDelete = current;
 
-    // If the node has two children, use the in-order successor.
+    // If there are two children, use the in-order successor.
     if (current->left != nullptr && current->right != nullptr) {
 
         RBTNode* successor = FindMinimumNode(current->right);
@@ -403,7 +405,7 @@ void RedBlackTree::Remove(int data) {
         nodeToDelete = successor;
     }
 
-    // At this point nodeToDelete has at most one child.
+    // nodeToDelete now has at most one child.
     RBTNode* child = nullptr;
 
     if (nodeToDelete->left != nullptr) {
@@ -413,49 +415,249 @@ void RedBlackTree::Remove(int data) {
     }
 
     RBTNode* parent = nodeToDelete->parent;
+
     int removedColor = nodeToDelete->color;
 
-    // Connect the child to the deleted node's parent.
+    // Connect the child to its new parent.
     if (child != nullptr) {
         child->parent = parent;
     }
 
     // Removing the root.
     if (parent == nullptr) {
+
         root = child;
     }
 
-    // nodeToDelete was a left child.
+    // nodeToDelete was the left child.
     else if (nodeToDelete == parent->left) {
+
         parent->left = child;
     }
 
-    // nodeToDelete was a right child.
+    // nodeToDelete was the right child.
     else {
+
         parent->right = child;
     }
 
     delete nodeToDelete;
+
     numItems--;
 
-    // Easy red-black case:
-    // a red child replacing a black node becomes black.
-    if (removedColor == COLOR_BLACK &&
-        child != nullptr &&
-        child->color == COLOR_RED) {
+    // Removing a black node may break black height.
+    if (removedColor == COLOR_BLACK) {
 
-        child->color = COLOR_BLACK;
+        // Easy case:
+        // a red child takes the black node's position.
+        if (child != nullptr &&
+            child->color == COLOR_RED) {
+
+            child->color = COLOR_BLACK;
+        }
+
+        // Hard case: double black.
+        else {
+
+            FixDoubleBlack(child, parent);
+        }
     }
 
-    // The difficult black-leaf cases are still unfinished.
-    else if (removedColor == COLOR_BLACK) {
-
-        // TODO:
-        // Implement FixDoubleBlack here.
-    }
-
-    // The root of a red-black tree must always be black.
+    // Root must always be black.
     if (root != nullptr) {
         root->color = COLOR_BLACK;
+    }
+}
+
+void RedBlackTree::FixDoubleBlack(RBTNode* node, RBTNode* parent) {
+
+    while (node != root &&
+           (node == nullptr || node->color == COLOR_BLACK)) {
+
+        if (parent == nullptr) {
+            break;
+        }
+ 
+        // Double black is on the LEFT side.
+
+        if (node == parent->left) {
+
+            RBTNode* sibling = parent->right;
+
+            // If sibling is red, recolor and rotate.
+            if (sibling != nullptr &&
+                sibling->color == COLOR_RED) {
+
+                sibling->color = COLOR_BLACK;
+                parent->color = COLOR_RED;
+
+                LeftRotate(parent);
+
+                sibling = parent->right;
+            }
+
+            // A null sibling is treated as black.
+            if (sibling == nullptr) {
+
+                node = parent;
+                parent = node->parent;
+
+                continue;
+            }
+
+            bool leftBlack =
+                (sibling->left == nullptr ||
+                 sibling->left->color == COLOR_BLACK);
+
+            bool rightBlack =
+                (sibling->right == nullptr ||
+                 sibling->right->color == COLOR_BLACK);
+
+            // Sibling is black with two black children.
+            if (leftBlack && rightBlack) {
+
+                sibling->color = COLOR_RED;
+
+                // A red parent can absorb the extra black.
+                if (parent->color == COLOR_RED) {
+
+                    parent->color = COLOR_BLACK;
+
+                    break;
+                }
+
+                // Otherwise move double black upward.
+                node = parent;
+                parent = node->parent;
+            }
+
+            else {
+
+                // Far child is black but near child is red.
+                if (sibling->right == nullptr ||
+                    sibling->right->color == COLOR_BLACK) {
+
+                    if (sibling->left != nullptr) {
+                        sibling->left->color = COLOR_BLACK;
+                    }
+
+                    sibling->color = COLOR_RED;
+
+                    RightRotate(sibling);
+
+                    sibling = parent->right;
+                }
+
+                // Final rotation fixes the double black.
+                if (sibling != nullptr) {
+
+                    sibling->color = parent->color;
+
+                    if (sibling->right != nullptr) {
+                        sibling->right->color = COLOR_BLACK;
+                    }
+                }
+
+                parent->color = COLOR_BLACK;
+
+                LeftRotate(parent);
+
+                node = root;
+
+                break;
+            }
+        }
+
+        // Double black is on the RIGHT side.
+        // Everything is mirrored.
+
+        else {
+
+            RBTNode* sibling = parent->left;
+
+            // Red sibling.
+            if (sibling != nullptr &&
+                sibling->color == COLOR_RED) {
+
+                sibling->color = COLOR_BLACK;
+                parent->color = COLOR_RED;
+
+                RightRotate(parent);
+
+                sibling = parent->left;
+            }
+
+            if (sibling == nullptr) {
+
+                node = parent;
+                parent = node->parent;
+
+                continue;
+            }
+
+            bool leftBlack =
+                (sibling->left == nullptr ||
+                 sibling->left->color == COLOR_BLACK);
+
+            bool rightBlack =
+                (sibling->right == nullptr ||
+                 sibling->right->color == COLOR_BLACK);
+
+            // Black sibling with two black children.
+            if (leftBlack && rightBlack) {
+
+                sibling->color = COLOR_RED;
+
+                if (parent->color == COLOR_RED) {
+
+                    parent->color = COLOR_BLACK;
+
+                    break;
+                }
+
+                node = parent;
+                parent = node->parent;
+            }
+
+            else {
+
+                // Far child black, near child red.
+                if (sibling->left == nullptr ||
+                    sibling->left->color == COLOR_BLACK) {
+
+                    if (sibling->right != nullptr) {
+                        sibling->right->color = COLOR_BLACK;
+                    }
+
+                    sibling->color = COLOR_RED;
+
+                    LeftRotate(sibling);
+
+                    sibling = parent->left;
+                }
+
+                if (sibling != nullptr) {
+
+                    sibling->color = parent->color;
+
+                    if (sibling->left != nullptr) {
+                        sibling->left->color = COLOR_BLACK;
+                    }
+                }
+
+                parent->color = COLOR_BLACK;
+
+                RightRotate(parent);
+
+                node = root;
+
+                break;
+            }
+        }
+    }
+
+    // Remove any remaining extra black.
+    if (node != nullptr) {
+        node->color = COLOR_BLACK;
     }
 }

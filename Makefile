@@ -18,3 +18,6 @@ test: all
 clean:
 	rm -f rbt-first rbt-tests
 	rm -rf rbt-first.dSYM rbt-tests.dSYM
+
+speed:
+	g++ -std=c++11 -Wall -Wextra -g RedBlackTree.cpp SpeedTest.cpp -o speed-test

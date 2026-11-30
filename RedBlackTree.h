@@ -62,6 +62,7 @@ private:
     string ToInfixString(RBTNode* node) const;
     string ToPrefixString(RBTNode* node) const;
     string ToPostfixString(RBTNode* node) const;
+    void FixDoubleBlack(RBTNode* node, RBTNode* parent);
 };
 
 #endif
