@@ -72,7 +72,7 @@ int RedBlackTree::GetMax() const {
     return current->data;
 }
 // SpeedTest results:
-// Insert operations took about 0 to 0.000001 seconds on my system.
+// Insert operations took about 0 to 0.000001 seconds
 void RedBlackTree::Insert(int value) {
     RBTNode* current = root;
     RBTNode* parent = nullptr;
@@ -373,7 +373,7 @@ void RedBlackTree::DeleteTree(RBTNode* node) {
     delete node;
 }
 // SpeedTest results:
-// Remove operations took about 0.000011 to 0.000025 seconds on my system.
+// Remove operations took about 0.000011 to 0.000025 seconds
 void RedBlackTree::Remove(int data) {
 
     RBTNode* current = root;
